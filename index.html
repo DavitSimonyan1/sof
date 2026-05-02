@@ -1,0 +1,3537 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InteriorGlow — Design Studio & Courses</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --milk: #fbf7f4;
+        --oat: #e5ded2;
+        --taupe: #a39382;
+        --mocha: #685d54;
+        --charcoal: #232323;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--milk);
+        color: var(--charcoal);
+        overflow-x: hidden;
+      }
+
+      /* LOADER */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: var(--charcoal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 20px;
+        transition:
+          opacity 0.6s,
+          visibility 0.6s;
+      }
+      #loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .loader-logo {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 2.8rem;
+        color: var(--milk);
+        font-weight: 300;
+        letter-spacing: 0.06em;
+      }
+      .loader-logo span {
+        color: var(--taupe);
+        font-style: italic;
+      }
+      .loader-bar {
+        width: 200px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+      .loader-fill {
+        height: 100%;
+        background: var(--taupe);
+        animation: loadfill 1.8s ease forwards;
+      }
+      @keyframes loadfill {
+        from {
+          width: 0;
+        }
+        to {
+          width: 100%;
+        }
+      }
+
+
+      /* TOAST */
+      .toast {
+        position: fixed;
+        bottom: 86px;
+        left: 50%;
+        transform: translateX(-50%) translateY(28px);
+        background: var(--charcoal);
+        color: var(--milk);
+        padding: 13px 26px;
+        font-size: 0.83rem;
+        letter-spacing: 0.06em;
+        z-index: 600;
+        opacity: 0;
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+        pointer-events: none;
+        border-left: 3px solid var(--taupe);
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* SCROLL RING */
+      .scroll-ring {
+        position: fixed;
+        bottom: 26px;
+        right: 26px;
+        z-index: 500;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .scroll-ring.vis {
+        opacity: 1;
+      }
+      .scroll-ring svg {
+        transform: rotate(-90deg);
+      }
+      .scroll-ring circle {
+        fill: none;
+        stroke: var(--taupe);
+        stroke-width: 2;
+        stroke-dasharray: 113;
+        stroke-dashoffset: 113;
+        transition: stroke-dashoffset 0.08s;
+      }
+      .scroll-ring-btn {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        color: var(--taupe);
+        background: rgba(35, 35, 35, 0.82);
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+      }
+
+      /* NAV */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 60px;
+        background: rgba(251, 247, 244, 0.93);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--oat);
+        transition: padding 0.3s;
+      }
+      nav.sc {
+        padding: 13px 60px;
+      }
+      .nav-logo {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.75rem;
+        font-weight: 300;
+        color: var(--charcoal);
+        text-decoration: none;
+        letter-spacing: 0.04em;
+      }
+      .nav-logo span {
+        color: var(--taupe);
+        font-style: italic;
+      }
+      .nav-links {
+        display: flex;
+        gap: 32px;
+        list-style: none;
+        align-items: center;
+      }
+      .nav-links a {
+        font-size: 0.8rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--mocha);
+        text-decoration: none;
+        font-weight: 500;
+        position: relative;
+        padding-bottom: 3px;
+      }
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 1px;
+        background: var(--taupe);
+        transition: width 0.3s;
+      }
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+      .nav-cta {
+        background: var(--charcoal) !important;
+        color: var(--milk) !important;
+        padding: 10px 22px !important;
+      }
+      .nav-cta:hover {
+        background: var(--mocha) !important;
+      }
+      .nav-cta::after {
+        display: none !important;
+      }
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        cursor: pointer;
+        padding: 6px;
+      }
+      .hamburger span {
+        display: block;
+        width: 24px;
+        height: 1.5px;
+        background: var(--charcoal);
+        transition: all 0.3s;
+      }
+      .mob-menu {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9990;
+        background: var(--milk);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+      }
+      .mob-menu.open {
+        display: flex;
+      }
+      .mob-menu a {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 2.4rem;
+        font-weight: 300;
+        color: var(--charcoal);
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+      .mob-menu a:hover {
+        color: var(--taupe);
+      }
+      .mob-close {
+        position: absolute;
+        top: 18px;
+        right: 22px;
+        width: 44px;
+        height: 44px;
+        font-size: 2rem;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--charcoal);
+        background: none;
+        border: none;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mob-close:hover {
+        color: var(--mocha);
+      }
+
+      /* HERO */
+      .hero {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding-top: 80px;
+        overflow: hidden;
+      }
+      .hero-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 80px 60px;
+        background: var(--milk);
+      }
+      .hero-tag {
+        font-size: 0.7rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--taupe);
+        font-weight: 500;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .hero-tag::before {
+        content: "";
+        display: block;
+        width: 32px;
+        height: 1px;
+        background: var(--taupe);
+      }
+      .hero-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(3rem, 5vw, 5.2rem);
+        font-weight: 300;
+        line-height: 1.08;
+        color: var(--charcoal);
+        margin-bottom: 26px;
+      }
+      .hero-title em {
+        font-style: italic;
+        color: var(--taupe);
+      }
+      .hero-sub {
+        font-size: 0.93rem;
+        line-height: 1.85;
+        color: var(--mocha);
+        max-width: 420px;
+        margin-bottom: 42px;
+        font-weight: 300;
+      }
+      .hero-btns {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        background: var(--charcoal);
+        color: var(--milk);
+        padding: 15px 36px;
+        border: none;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition:
+          background 0.3s,
+          transform 0.2s;
+        display: inline-block;
+      }
+      .btn:hover {
+        background: var(--mocha);
+        transform: translateY(-2px);
+      }
+      .btn-o {
+        background: transparent;
+        color: var(--charcoal);
+        padding: 14px 36px;
+        border: 1px solid var(--taupe);
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: background 0.3s;
+        display: inline-block;
+      }
+      .btn-o:hover {
+        background: var(--oat);
+      }
+      .hero-stats {
+        display: flex;
+        gap: 40px;
+        margin-top: 56px;
+        padding-top: 38px;
+        border-top: 1px solid var(--oat);
+      }
+      .stat-num {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 2.5rem;
+        font-weight: 300;
+        color: var(--charcoal);
+        display: block;
+      }
+      .stat-label {
+        font-size: 0.73rem;
+        color: var(--taupe);
+        letter-spacing: 0.08em;
+      }
+      .hero-right {
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 8s ease;
+      }
+      .hero-right:hover .hero-img {
+        transform: scale(1.04);
+      }
+      .hero-overlay {
+        position: absolute;
+        bottom: 36px;
+        left: 36px;
+        background: rgba(251, 247, 244, 0.92);
+        backdrop-filter: blur(8px);
+        padding: 20px 26px;
+        max-width: 255px;
+        border-left: 2px solid var(--taupe);
+      }
+      .hero-overlay p {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.03rem;
+        font-style: italic;
+        color: var(--mocha);
+        line-height: 1.5;
+      }
+      .hero-overlay span {
+        font-size: 0.7rem;
+        color: var(--taupe);
+        letter-spacing: 0.1em;
+        display: block;
+        margin-top: 8px;
+      }
+
+      /* TICKER */
+      .ticker {
+        background: var(--charcoal);
+        padding: 13px 0;
+        overflow: hidden;
+      }
+      .ticker-track {
+        display: flex;
+        animation: tick 35s linear infinite;
+        width: max-content;
+      }
+      .ticker-item {
+        white-space: nowrap;
+        padding: 0 36px;
+        font-size: 0.73rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--oat);
+        font-weight: 300;
+      }
+      .ticker-dot {
+        color: var(--taupe);
+        margin: 0 6px;
+      }
+      @keyframes tick {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* SECTION HEADERS */
+      .sh {
+        text-align: center;
+        margin-bottom: 60px;
+      }
+      .sh-tag {
+        font-size: 0.7rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--taupe);
+        margin-bottom: 14px;
+        display: block;
+      }
+      .sh-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(2rem, 3.5vw, 3.2rem);
+        font-weight: 300;
+        color: var(--charcoal);
+        line-height: 1.2;
+      }
+      .sh-title em {
+        font-style: italic;
+        color: var(--taupe);
+      }
+      .sh-line {
+        width: 48px;
+        height: 1px;
+        background: var(--taupe);
+        margin: 18px auto 0;
+      }
+
+      /* REVEAL */
+      .rv {
+        opacity: 0;
+        transform: translateY(28px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .rv.vis {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* SERVICES */
+      .services {
+        padding: 100px 60px;
+        background: var(--milk);
+      }
+      .svc-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .svc {
+        background: var(--oat);
+        padding: 50px 42px;
+        cursor: pointer;
+        transition: background 0.4s;
+      }
+      .svc:hover {
+        background: var(--taupe);
+      }
+      .svc:hover .svc-title,
+      .svc:hover .svc-desc,
+      .svc:hover .svc-n {
+        color: var(--milk);
+      }
+      .svc:hover .svc-arr {
+        opacity: 1;
+        transform: translateX(6px);
+        color: var(--milk);
+      }
+      .svc-n {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 3.5rem;
+        font-weight: 300;
+        color: rgba(163, 147, 130, 0.28);
+        line-height: 1;
+        margin-bottom: 22px;
+        transition: color 0.4s;
+      }
+      .svc-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.5rem;
+        color: var(--charcoal);
+        margin-bottom: 14px;
+        transition: color 0.4s;
+      }
+      .svc-desc {
+        font-size: 0.86rem;
+        line-height: 1.75;
+        color: var(--mocha);
+        margin-bottom: 26px;
+        transition: color 0.4s;
+      }
+      .svc-arr {
+        font-size: 1.3rem;
+        color: var(--taupe);
+        opacity: 0;
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+        display: block;
+      }
+
+      /* BEFORE/AFTER */
+      .ba-sec {
+        padding: 100px 60px;
+        background: var(--oat);
+      }
+      .ba-wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--taupe);
+        cursor: ew-resize;
+        user-select: none;
+      }
+      .ba-base {
+        width: 100%;
+        aspect-ratio: 16/9;
+        display: block;
+        object-fit: cover;
+      }
+      .ba-after {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        width: 50%;
+      }
+      .ba-after img {
+        width: 900px;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .ba-handle {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 3px;
+        background: rgba(251, 247, 244, 0.9);
+        transform: translateX(-50%);
+        cursor: ew-resize;
+        z-index: 5;
+      }
+      .ba-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 48px;
+        height: 48px;
+        background: rgba(251, 247, 244, 0.9);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: var(--mocha);
+        pointer-events: none;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+      }
+      .ba-lbl {
+        position: absolute;
+        bottom: 20px;
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--milk);
+        background: rgba(35, 35, 35, 0.55);
+        padding: 4px 12px;
+        pointer-events: none;
+      }
+      .ba-lbl.l {
+        left: 20px;
+      }
+      .ba-lbl.r {
+        right: 20px;
+      }
+
+      /* PORTFOLIO */
+      .portfolio {
+        padding: 100px 60px;
+        background: var(--milk);
+      }
+      .port-tabs {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 44px;
+        flex-wrap: wrap;
+      }
+      .tab-btn {
+        padding: 9px 22px;
+        border: 1px solid var(--taupe);
+        background: transparent;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.76rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        color: var(--mocha);
+        transition: all 0.3s;
+      }
+      .tab-btn.active,
+      .tab-btn:hover {
+        background: var(--charcoal);
+        color: var(--milk);
+        border-color: var(--charcoal);
+      }
+      .port-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 260px;
+        gap: 12px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .pi {
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background: var(--mocha);
+      }
+      .pi.wide {
+        grid-column: span 2;
+      }
+      .pi.tall {
+        grid-row: span 2;
+      }
+      .pi-thumb {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition:
+          transform 0.6s ease,
+          filter 0.6s;
+        filter: brightness(0.92);
+      }
+      .pi:hover .pi-thumb {
+        transform: scale(1.07);
+        filter: brightness(0.5);
+      }
+      .pi-info {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 22px;
+        background: linear-gradient(transparent, rgba(35, 35, 35, 0.85));
+        transform: translateY(16px);
+        opacity: 0;
+        transition:
+          transform 0.4s,
+          opacity 0.4s;
+      }
+      .pi:hover .pi-info {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .pi-name {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.2rem;
+        color: var(--milk);
+        font-weight: 300;
+      }
+      .pi-tag {
+        font-size: 0.7rem;
+        color: var(--oat);
+        letter-spacing: 0.1em;
+      }
+
+      /* LIGHTBOX */
+      .lb {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 800;
+        background: rgba(35, 35, 35, 0.96);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .lb.open {
+        display: flex;
+      }
+      .lb-img {
+        max-width: 90vw;
+        max-height: 84vh;
+        object-fit: contain;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .lb-close {
+        position: absolute;
+        top: 20px;
+        right: 28px;
+        font-size: 2rem;
+        color: var(--taupe);
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-weight: 300;
+        line-height: 1;
+        transition: color 0.2s;
+      }
+      .lb-prev,
+      .lb-next {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 2.5rem;
+        color: var(--taupe);
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-weight: 300;
+        padding: 10px 20px;
+        transition: color 0.2s;
+      }
+      .lb-prev {
+        left: 20px;
+      }
+      .lb-next {
+        right: 20px;
+      }
+      .lb-prev:hover,
+      .lb-next:hover,
+      .lb-close:hover {
+        color: var(--milk);
+      }
+      .lb-cap {
+        position: absolute;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1rem;
+        color: var(--oat);
+        letter-spacing: 0.08em;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      /* COURSES */
+      .courses {
+        padding: 100px 60px;
+        background: var(--oat);
+      }
+      .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 26px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .cc {
+        background: var(--milk);
+        overflow: hidden;
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+        position: relative;
+      }
+      .cc:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 22px 60px rgba(104, 93, 84, 0.16);
+      }
+      .cc-badge {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: var(--charcoal);
+        color: var(--milk);
+        padding: 4px 12px;
+        font-size: 0.67rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        z-index: 2;
+      }
+      .cc-img {
+        width: 100%;
+        aspect-ratio: 1.6;
+        object-fit: cover;
+        display: block;
+      }
+      .cc-body {
+        padding: 28px;
+      }
+      .cc-level {
+        font-size: 0.69rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--taupe);
+        margin-bottom: 9px;
+      }
+      .cc-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.35rem;
+        color: var(--charcoal);
+        margin-bottom: 11px;
+        line-height: 1.3;
+      }
+      .cc-desc {
+        font-size: 0.84rem;
+        color: var(--mocha);
+        line-height: 1.75;
+        margin-bottom: 18px;
+      }
+      .cc-meta {
+        display: flex;
+        gap: 16px;
+        padding: 14px 0;
+        border-top: 1px solid var(--oat);
+        border-bottom: 1px solid var(--oat);
+        margin-bottom: 16px;
+      }
+      .cc-mi {
+        font-size: 0.75rem;
+        color: var(--taupe);
+      }
+      .cc-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .cc-price {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.6rem;
+        font-weight: 300;
+        color: var(--charcoal);
+      }
+      .cc-price span {
+        font-size: 0.78rem;
+        color: var(--taupe);
+        font-family: "DM Sans", sans-serif;
+      }
+      .btn-sm {
+        padding: 10px 22px;
+        background: var(--charcoal);
+        color: var(--milk);
+        font-size: 0.74rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        border: none;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: background 0.3s;
+      }
+      .btn-sm:hover {
+        background: var(--mocha);
+      }
+
+      /* COURSE MODAL */
+      .modal-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 700;
+        background: rgba(35, 35, 35, 0.88);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-bg.open {
+        display: flex;
+      }
+      .modal {
+        background: var(--milk);
+        max-width: 680px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 52px 52px 44px;
+        position: relative;
+      }
+      .modal-close {
+        position: absolute;
+        top: 18px;
+        right: 22px;
+        font-size: 1.6rem;
+        cursor: pointer;
+        background: none;
+        border: none;
+        color: var(--taupe);
+        line-height: 1;
+        transition: color 0.2s;
+      }
+      .modal-close:hover {
+        color: var(--charcoal);
+      }
+      .modal-tag {
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--taupe);
+        margin-bottom: 12px;
+      }
+      .modal-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 2rem;
+        font-weight: 300;
+        color: var(--charcoal);
+        margin-bottom: 10px;
+        line-height: 1.2;
+      }
+      .modal-img {
+        width: 100%;
+        aspect-ratio: 2;
+        object-fit: cover;
+        margin: 20px 0;
+      }
+      .modal-desc {
+        font-size: 0.9rem;
+        color: var(--mocha);
+        line-height: 1.8;
+        margin-bottom: 22px;
+      }
+      .modal-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin-bottom: 26px;
+      }
+      .modal-list li {
+        font-size: 0.86rem;
+        color: var(--charcoal);
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .modal-list li::before {
+        content: "✓";
+        color: var(--taupe);
+        font-weight: 600;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .modal-cta {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .modal-price {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 2rem;
+        font-weight: 300;
+        color: var(--charcoal);
+      }
+
+      /* PROCESS */
+      .process {
+        padding: 100px 60px;
+        background: var(--charcoal);
+      }
+      .process .sh-title {
+        color: var(--milk);
+      }
+      .process .sh-tag {
+        color: var(--taupe);
+      }
+      .process .sh-line {
+        background: var(--taupe);
+      }
+      .proc-steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .step {
+        padding: 44px 36px;
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+        transition: background 0.4s;
+      }
+      .step:last-child {
+        border-right: none;
+      }
+      .step:hover {
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .step-n {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 5rem;
+        font-weight: 300;
+        color: rgba(163, 147, 130, 0.13);
+        line-height: 1;
+        margin-bottom: 18px;
+        transition: color 0.4s;
+      }
+      .step:hover .step-n {
+        color: rgba(163, 147, 130, 0.4);
+      }
+      .step-icon {
+        font-size: 1.6rem;
+        margin-bottom: 14px;
+        display: block;
+      }
+      .step-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.28rem;
+        color: var(--oat);
+        margin-bottom: 11px;
+      }
+      .step-desc {
+        font-size: 0.83rem;
+        color: var(--taupe);
+        line-height: 1.75;
+      }
+
+      /* TESTIMONIALS */
+      .testimonials {
+        padding: 100px 60px;
+        background: var(--oat);
+      }
+      .testi-slider {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      .testi {
+        display: none;
+        text-align: center;
+        padding: 20px 0;
+        animation: fadeIn 0.5s ease;
+      }
+      .testi.active {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .testi-av {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 0 auto 22px;
+        display: block;
+        border: 2px solid var(--taupe);
+      }
+      .testi-quote {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(1.15rem, 2.4vw, 1.65rem);
+        font-weight: 300;
+        font-style: italic;
+        color: var(--charcoal);
+        line-height: 1.65;
+        margin-bottom: 28px;
+      }
+      .testi-author {
+        font-size: 0.8rem;
+        color: var(--taupe);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .testi-role {
+        font-size: 0.74rem;
+        color: var(--mocha);
+        margin-top: 4px;
+      }
+      .testi-stars {
+        color: #c8a96e;
+        font-size: 1rem;
+        margin-bottom: 18px;
+        letter-spacing: 3px;
+      }
+      .slider-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 38px;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--taupe);
+        opacity: 0.4;
+        cursor: pointer;
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+      }
+      .dot.active {
+        opacity: 1;
+        transform: scale(1.3);
+        background: var(--mocha);
+      }
+
+      /* PRICING */
+      .pricing {
+        padding: 100px 60px;
+        background: var(--milk);
+      }
+      .price-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .pc {
+        padding: 48px 40px;
+        background: var(--oat);
+        position: relative;
+        transition: background 0.35s;
+      }
+      .pc.featured {
+        background: var(--charcoal);
+      }
+      .pc.featured .pc-title,
+      .pc.featured .pc-amt,
+      .pc.featured .pc-period,
+      .pc.featured .pc-feat {
+        color: var(--milk);
+      }
+      .pc.featured .pc-div {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .pc-badge {
+        position: absolute;
+        top: -1px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--taupe);
+        color: var(--milk);
+        padding: 4px 18px;
+        font-size: 0.67rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .pc-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.4rem;
+        color: var(--charcoal);
+        margin-bottom: 6px;
+      }
+      .pc-amt {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 3.4rem;
+        font-weight: 300;
+        color: var(--charcoal);
+        line-height: 1;
+      }
+      .pc-period {
+        font-size: 0.78rem;
+        color: var(--taupe);
+        margin-bottom: 28px;
+      }
+      .pc-div {
+        height: 1px;
+        background: var(--taupe);
+        opacity: 0.28;
+        margin: 24px 0;
+      }
+      .pc-feat {
+        font-size: 0.85rem;
+        color: var(--mocha);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 32px;
+      }
+      .pc-feat span {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .pc-feat span::before {
+        content: "✓";
+        color: var(--taupe);
+        flex-shrink: 0;
+      }
+      .pc.featured .pc-feat span::before {
+        color: var(--oat);
+      }
+
+      /* QUIZ */
+      .quiz {
+        padding: 100px 60px;
+        background: var(--oat);
+      }
+      .quiz-box {
+        max-width: 760px;
+        margin: 0 auto;
+        background: var(--milk);
+        padding: 56px 60px;
+        border-top: 3px solid var(--taupe);
+      }
+      .quiz-q {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.6rem;
+        font-weight: 300;
+        color: var(--charcoal);
+        margin-bottom: 28px;
+        line-height: 1.4;
+      }
+      .quiz-opts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 30px;
+      }
+      .quiz-opt {
+        padding: 15px 18px;
+        border: 1px solid var(--taupe);
+        background: transparent;
+        cursor: pointer;
+        text-align: left;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.86rem;
+        color: var(--mocha);
+        transition: all 0.3s;
+      }
+      .quiz-opt:hover,
+      .quiz-opt.sel {
+        background: var(--charcoal);
+        color: var(--milk);
+        border-color: var(--charcoal);
+      }
+      .quiz-prog {
+        height: 2px;
+        background: var(--oat);
+        margin-bottom: 36px;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .quiz-bar {
+        height: 100%;
+        background: var(--mocha);
+        transition: width 0.4s ease;
+      }
+      .quiz-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .quiz-step {
+        font-size: 0.76rem;
+        color: var(--taupe);
+        letter-spacing: 0.1em;
+      }
+      .quiz-res {
+        display: none;
+        text-align: center;
+      }
+      .quiz-res-icon {
+        font-size: 3rem;
+        margin-bottom: 16px;
+      }
+      .quiz-res-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 2rem;
+        color: var(--charcoal);
+        margin-bottom: 14px;
+      }
+      .quiz-res-desc {
+        font-size: 0.9rem;
+        color: var(--mocha);
+        line-height: 1.8;
+        margin-bottom: 26px;
+        max-width: 480px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      /* MOODBOARD */
+      .moodboard {
+        padding: 100px 60px;
+        background: var(--charcoal);
+        transition: background 0.6s;
+      }
+      .moodboard .sh-title {
+        color: var(--milk);
+      }
+      .moodboard .sh-tag {
+        color: var(--taupe);
+      }
+      .moodboard .sh-line {
+        background: var(--taupe);
+      }
+      .mb-sub {
+        text-align: center;
+        font-size: 0.88rem;
+        color: var(--taupe);
+        margin: -28px auto 48px;
+        max-width: 520px;
+        line-height: 1.7;
+      }
+      .mb-pals {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 32px;
+      }
+      .mb-pal {
+        cursor: pointer;
+        padding: 0;
+        border: 2px solid transparent;
+        transition: border-color 0.3s;
+        background: none;
+      }
+      .mb-pal.active {
+        border-color: var(--taupe);
+      }
+      .mb-swatch {
+        display: flex;
+        width: 80px;
+        height: 36px;
+        overflow: hidden;
+      }
+      .mb-swatch span {
+        flex: 1;
+        display: block;
+      }
+      .mb-canvas {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: 1fr 1fr;
+        gap: 6px;
+        max-width: 1200px;
+        margin: 0 auto;
+        min-height: 400px;
+      }
+      .mb-tile {
+        border: 2px dashed rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 190px;
+      }
+      .mb-tile.filled {
+        border-color: transparent;
+      }
+      .mb-tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .mb-tile-empty {
+        color: rgba(255, 255, 255, 0.2);
+        font-size: 0.73rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-align: center;
+        padding: 10px;
+        pointer-events: none;
+      }
+      .mb-ctrl {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 24px;
+        flex-wrap: wrap;
+      }
+
+      /* TEAM */
+      .team {
+        padding: 100px 60px;
+        background: var(--milk);
+      }
+      .team-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 22px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .tc {
+        text-align: center;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+      .tc-av {
+        width: 100%;
+        aspect-ratio: 0.85;
+        object-fit: cover;
+        display: block;
+        transition:
+          filter 0.4s,
+          transform 0.4s;
+      }
+      .tc:hover .tc-av {
+        filter: brightness(0.55);
+        transform: scale(1.04);
+      }
+      .tc-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0 0 28px;
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .tc:hover .tc-overlay {
+        opacity: 1;
+      }
+      .tc-social {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .tc-social a {
+        width: 32px;
+        height: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--milk);
+        text-decoration: none;
+        font-size: 0.7rem;
+        transition: background 0.3s;
+      }
+      .tc-social a:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .tc-name {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.15rem;
+        color: var(--charcoal);
+        margin: 14px 0 3px;
+      }
+      .tc-role {
+        font-size: 0.73rem;
+        color: var(--taupe);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      /* FAQ */
+      .faq {
+        padding: 100px 60px;
+        background: var(--oat);
+      }
+      .faq-list {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .faq-item {
+        border-bottom: 1px solid rgba(163, 147, 130, 0.4);
+      }
+      .faq-q {
+        width: 100%;
+        padding: 22px 0;
+        background: none;
+        border: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.12rem;
+        color: var(--charcoal);
+        text-align: left;
+        transition: color 0.3s;
+      }
+      .faq-q:hover {
+        color: var(--taupe);
+      }
+      .faq-icon {
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--taupe);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: var(--taupe);
+        flex-shrink: 0;
+        transition:
+          transform 0.3s,
+          background 0.3s;
+      }
+      .faq-item.open .faq-icon {
+        transform: rotate(45deg);
+        background: var(--charcoal);
+        color: var(--milk);
+        border-color: var(--charcoal);
+      }
+      .faq-a {
+        max-height: 0;
+        overflow: hidden;
+        transition:
+          max-height 0.4s ease,
+          padding 0.4s;
+        font-size: 0.88rem;
+        color: var(--mocha);
+        line-height: 1.8;
+      }
+      .faq-item.open .faq-a {
+        max-height: 200px;
+        padding-bottom: 22px;
+      }
+
+      /* NEWSLETTER */
+      .newsletter {
+        padding: 80px 60px;
+        background: var(--mocha);
+      }
+      .nl-inner {
+        max-width: 580px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .nl-inner .sh-title {
+        color: var(--milk);
+      }
+      .nl-inner .sh-tag {
+        color: rgba(251, 247, 244, 0.6);
+      }
+      .nl-inner .sh-line {
+        background: rgba(251, 247, 244, 0.25);
+      }
+      .nl-sub {
+        font-size: 0.88rem;
+        color: rgba(251, 247, 244, 0.72);
+        margin: 18px 0 34px;
+        line-height: 1.75;
+      }
+      .nl-form {
+        display: flex;
+        max-width: 440px;
+        margin: 0 auto;
+      }
+      .nl-input {
+        flex: 1;
+        padding: 14px 18px;
+        border: 1px solid rgba(251, 247, 244, 0.22);
+        background: rgba(251, 247, 244, 0.1);
+        color: var(--milk);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.88rem;
+        outline: none;
+      }
+      .nl-input::placeholder {
+        color: rgba(251, 247, 244, 0.42);
+      }
+      .nl-input:focus {
+        border-color: rgba(251, 247, 244, 0.5);
+      }
+      .nl-btn {
+        padding: 14px 26px;
+        background: var(--milk);
+        color: var(--charcoal);
+        border: none;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.76rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        transition: background 0.3s;
+      }
+      .nl-btn:hover {
+        background: var(--oat);
+      }
+
+      /* CONTACT */
+      .contact {
+        padding: 100px 60px;
+        background: var(--charcoal);
+      }
+      .contact-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 80px;
+        align-items: start;
+      }
+      .contact .sh-title {
+        color: var(--milk);
+        text-align: left;
+      }
+      .contact .sh-tag {
+        color: var(--taupe);
+      }
+      .contact .sh-line {
+        margin: 18px 0;
+      }
+      .ci {
+        margin-top: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .ci-item {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ci-icon {
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(163, 147, 130, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--taupe);
+        flex-shrink: 0;
+      }
+      .ci-label {
+        font-size: 0.7rem;
+        color: var(--taupe);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 3px;
+      }
+      .ci-text {
+        font-size: 0.86rem;
+        color: rgba(251, 247, 244, 0.65);
+        line-height: 1.55;
+      }
+      .cmap {
+        margin-top: 30px;
+        aspect-ratio: 1.6;
+        overflow: hidden;
+        position: relative;
+        border: 1px solid rgba(163, 147, 130, 0.2);
+      }
+      .cmap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.45;
+      }
+      .cmap-pin {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: rgba(163, 147, 130, 0.6);
+        font-size: 0.76rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        gap: 6px;
+      }
+      .cf {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .f-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .ff {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .fl {
+        font-size: 0.7rem;
+        color: var(--taupe);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .fi,
+      .fsel,
+      .fta {
+        padding: 13px 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(163, 147, 130, 0.22);
+        color: var(--milk);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.88rem;
+        outline: none;
+        transition: border-color 0.3s;
+      }
+      .fsel {
+        background-color: rgba(35, 35, 35, 0.9);
+      }
+      .fsel option {
+        background: var(--charcoal);
+      }
+      .fi:focus,
+      .fsel:focus,
+      .fta:focus {
+        border-color: var(--taupe);
+      }
+      .fi::placeholder,
+      .fta::placeholder {
+        color: rgba(251, 247, 244, 0.28);
+      }
+      .fta {
+        resize: none;
+        height: 110px;
+      }
+      .fsub {
+        padding: 15px 38px;
+        background: var(--taupe);
+        color: var(--milk);
+        border: none;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        transition: background 0.3s;
+        align-self: flex-start;
+      }
+      .fsub:hover {
+        background: var(--oat);
+        color: var(--charcoal);
+      }
+
+      /* FOOTER */
+      footer {
+        background: #1a1a1a;
+        padding: 60px 60px 30px;
+      }
+      .ft-top {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr 1fr 1fr;
+        gap: 44px;
+        padding-bottom: 44px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .ft-logo {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.7rem;
+        font-weight: 300;
+        color: var(--milk);
+        margin-bottom: 14px;
+        display: block;
+      }
+      .ft-logo span {
+        color: var(--taupe);
+        font-style: italic;
+      }
+      .ft-about {
+        font-size: 0.83rem;
+        color: rgba(255, 255, 255, 0.38);
+        line-height: 1.75;
+      }
+      .ft-col-title {
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--taupe);
+        margin-bottom: 18px;
+      }
+      .ft-links {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      .ft-links a {
+        font-size: 0.84rem;
+        color: rgba(255, 255, 255, 0.38);
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+      .ft-links a:hover {
+        color: var(--oat);
+      }
+      .ft-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 26px;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .ft-copy {
+        font-size: 0.76rem;
+        color: rgba(255, 255, 255, 0.22);
+      }
+      .ft-social {
+        display: flex;
+        gap: 12px;
+      }
+      .soc {
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.3);
+        text-decoration: none;
+        font-size: 0.78rem;
+        transition: all 0.3s;
+      }
+      .soc:hover {
+        border-color: var(--taupe);
+        color: var(--taupe);
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 1024px) {
+        .svc-grid,
+        .courses-grid,
+        .price-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .proc-steps {
+          grid-template-columns: 1fr 1fr;
+        }
+        .team-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .ft-top {
+          grid-template-columns: 1fr 1fr;
+        }
+        .contact-inner {
+          grid-template-columns: 1fr;
+          gap: 48px;
+        }
+        .mb-canvas {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (max-width: 768px) {
+        nav,
+        .nav.sc {
+          padding: 16px 22px !important;
+        }
+        .nav-links {
+          display: none;
+        }
+        .hamburger {
+          display: flex;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .hero-right {
+          display: none;
+        }
+        .hero-left {
+          padding: 60px 24px;
+        }
+        .services,
+        .portfolio,
+        .courses,
+        .process,
+        .team,
+        .testimonials,
+        .quiz,
+        .newsletter,
+        .faq,
+        .contact,
+        .ba-sec,
+        .pricing,
+        .moodboard {
+          padding: 70px 24px;
+        }
+        .svc-grid,
+        .courses-grid,
+        .price-grid {
+          grid-template-columns: 1fr;
+        }
+        .proc-steps,
+        .team-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .port-grid {
+          grid-template-columns: 1fr 1fr;
+          grid-auto-rows: 180px;
+        }
+        .pi.wide,
+        .pi.tall {
+          grid-column: span 1;
+          grid-row: span 1;
+        }
+        .f-row {
+          grid-template-columns: 1fr;
+        }
+        .ft-top {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+        footer {
+          padding: 46px 22px 24px;
+        }
+        .quiz-opts {
+          grid-template-columns: 1fr;
+        }
+        .quiz-box {
+          padding: 34px 26px;
+        }
+        .nl-form {
+          flex-direction: column;
+        }
+        .hero-stats {
+          gap: 22px;
+        }
+        .mb-canvas {
+          grid-template-columns: 1fr 1fr;
+        }
+        .modal {
+          padding: 36px 26px 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOADER -->
+    <div id="loader">
+      <div class="loader-logo">Interior<span>Glow</span></div>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+
+    <!-- CURSOR -->
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- SCROLL PROGRESS RING -->
+    <div
+      class="scroll-ring"
+      id="scrollRing"
+      onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    >
+      <svg width="40" height="40" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" id="pCircle" />
+      </svg>
+      <button class="scroll-ring-btn">↑</button>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div class="lb" id="lb">
+      <button class="lb-close" onclick="closeLB()">✕</button>
+      <button class="lb-prev" onclick="prevLB()">‹</button>
+      <img class="lb-img" id="lbImg" src="" alt="" />
+      <button class="lb-next" onclick="nextLB()">›</button>
+      <div class="lb-cap" id="lbCap"></div>
+    </div>
+
+    <!-- COURSE MODAL -->
+    <div class="modal-bg" id="modalBg">
+      <div class="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div class="modal-tag" id="mTag"></div>
+        <div class="modal-title" id="mTitle"></div>
+        <img class="modal-img" id="mImg" src="" alt="" />
+        <p class="modal-desc" id="mDesc"></p>
+        <ul class="modal-list" id="mList"></ul>
+        <div class="modal-cta">
+          <div class="modal-price" id="mPrice"></div>
+          <button
+            class="btn"
+            onclick="
+              showToast('Enrollment coming soon! 🎓');
+              closeModal();
+            "
+          >
+            Enroll Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE MENU -->
+    <div class="mob-menu" id="mobMenu">
+      <button class="mob-close" onclick="closeMob()">✕</button>
+      <a href="#services" onclick="closeMob()">Services</a>
+      <a href="#portfolio" onclick="closeMob()">Portfolio</a>
+      <a href="#courses" onclick="closeMob()">Courses</a>
+      <a href="#pricing" onclick="closeMob()">Pricing</a>
+      <a href="#team" onclick="closeMob()">Team</a>
+      <a href="#contact" onclick="closeMob()">Contact</a>
+    </div>
+
+    <!-- NAV -->
+    <nav id="nav">
+      <a href="#" class="nav-logo">Interior<span>Glow</span></a>
+      <ul class="nav-links">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#portfolio">Portfolio</a></li>
+        <li><a href="#courses">Courses</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#contact" class="nav-cta">Get in Touch</a></li>
+      </ul>
+      <div class="hamburger" onclick="openMob()">
+        <span></span><span></span><span></span>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="hero-left">
+        <div class="hero-tag">Interior Design Studio & Education</div>
+        <h1 class="hero-title">
+          Design Your<br /><em>Dream</em><br />Living Space
+        </h1>
+        <p class="hero-sub">
+          We craft bespoke interiors that balance aesthetics with purpose — and
+          teach you the principles behind every beautiful decision.
+        </p>
+        <div class="hero-btns">
+          <a href="#portfolio" class="btn">Explore Projects</a>
+          <a href="#courses" class="btn-o">View Courses</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <span class="stat-num" data-target="340">0</span
+            ><span class="stat-label">Projects Done</span>
+          </div>
+          <div>
+            <span class="stat-num" data-target="12">0</span
+            ><span class="stat-label">Courses</span>
+          </div>
+          <div>
+            <span class="stat-num" data-target="2400">0</span
+            ><span class="stat-label">Students</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <img
+          class="hero-img"
+          src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1200&q=85&auto=format&fit=crop"
+          alt="Luxury living room"
+        />
+        <div class="hero-overlay">
+          <p>"Space is the breath of art."</p>
+          <span>— Frank Lloyd Wright</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TICKER -->
+    <div class="ticker">
+      <div class="ticker-track">
+        <span class="ticker-item"
+          >Interior Design <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Space Planning <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Color Consultation <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Online Courses <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >3D Visualization <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Luxury Interiors <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Renovation Planning <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Interior Design <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Space Planning <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Color Consultation <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Online Courses <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >3D Visualization <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Luxury Interiors <span class="ticker-dot">✦</span></span
+        >
+        <span class="ticker-item"
+          >Renovation Planning <span class="ticker-dot">✦</span></span
+        >
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <section class="services" id="services">
+      <div class="sh rv">
+        <span class="sh-tag">What We Offer</span>
+        <h2 class="sh-title">Our <em>Services</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="svc-grid rv">
+        <div class="svc">
+          <div class="svc-n">01</div>
+          <div class="svc-title">Full Interior Design</div>
+          <p class="svc-desc">
+            From concept to completion — furniture, lighting, materials and
+            every detail handled by our expert team.
+          </p>
+          <span class="svc-arr">→</span>
+        </div>
+        <div class="svc">
+          <div class="svc-n">02</div>
+          <div class="svc-title">Space Planning</div>
+          <p class="svc-desc">
+            Optimise your floor plan for function and flow. We analyse your
+            lifestyle to create layouts that work beautifully.
+          </p>
+          <span class="svc-arr">→</span>
+        </div>
+        <div class="svc">
+          <div class="svc-n">03</div>
+          <div class="svc-title">Color Consultation</div>
+          <p class="svc-desc">
+            A curated palette that speaks your language — walls, soft
+            furnishings, and accents in perfect harmony.
+          </p>
+          <span class="svc-arr">→</span>
+        </div>
+        <div class="svc">
+          <div class="svc-n">04</div>
+          <div class="svc-title">3D Visualization</div>
+          <p class="svc-desc">
+            See your space before a single item moves with photorealistic 3D
+            renders and immersive walkthroughs.
+          </p>
+          <span class="svc-arr">→</span>
+        </div>
+        <div class="svc">
+          <div class="svc-n">05</div>
+          <div class="svc-title">Renovation Consulting</div>
+          <p class="svc-desc">
+            Expert guidance — timelines, contractor coordination, and budget
+            management throughout your renovation.
+          </p>
+          <span class="svc-arr">→</span>
+        </div>
+        <div class="svc">
+          <div class="svc-n">06</div>
+          <div class="svc-title">Styling & Staging</div>
+          <p class="svc-desc">
+            Elevate your home for sale, photoshoots, or simply for yourself.
+            Artful arrangement that transforms rooms.
+          </p>
+          <span class="svc-arr">→</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEFORE/AFTER -->
+    <section class="ba-sec" id="ba">
+      <div class="sh rv">
+        <span class="sh-tag">Transformations</span>
+        <h2 class="sh-title">Before & <em>After</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="ba-wrap rv" id="baWrap">
+        <img
+          class="ba-base"
+          src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200&q=80&auto=format&fit=crop"
+          alt="Before"
+        />
+        <div class="ba-after" id="baAfter">
+          <img
+            src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=80&auto=format&fit=crop"
+            alt="After"
+          />
+        </div>
+        <div class="ba-handle" id="baHandle"><div class="ba-btn">⇔</div></div>
+        <span class="ba-lbl l">Before</span>
+        <span class="ba-lbl r">After</span>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section class="portfolio" id="portfolio">
+      <div class="sh rv">
+        <span class="sh-tag">Our Work</span>
+        <h2 class="sh-title">Featured <em>Portfolio</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="port-tabs rv">
+        <button class="tab-btn active" onclick="filterPort(this, 'all')">
+          All
+        </button>
+        <button class="tab-btn" onclick="filterPort(this, 'living')">
+          Living Room
+        </button>
+        <button class="tab-btn" onclick="filterPort(this, 'bedroom')">
+          Bedroom
+        </button>
+        <button class="tab-btn" onclick="filterPort(this, 'kitchen')">
+          Kitchen
+        </button>
+        <button class="tab-btn" onclick="filterPort(this, 'office')">
+          Home Office
+        </button>
+      </div>
+      <div class="port-grid rv">
+        <div class="pi wide" data-cat="living" onclick="openLB(0)">
+          <img
+            class="pi-thumb"
+            src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=900&q=80&auto=format&fit=crop"
+            alt="The Serene Loft"
+          />
+          <div class="pi-info">
+            <div class="pi-name">The Serene Loft</div>
+            <div class="pi-tag">Living Room · Modern Minimal</div>
+          </div>
+        </div>
+        <div class="pi" data-cat="bedroom" onclick="openLB(1)">
+          <img
+            class="pi-thumb"
+            src="https://images.unsplash.com/photo-1618221469555-7f3ad97540d6?w=700&q=80&auto=format&fit=crop"
+            alt="Cloud Suite"
+          />
+          <div class="pi-info">
+            <div class="pi-name">Cloud Suite</div>
+            <div class="pi-tag">Bedroom · Soft Luxury</div>
+          </div>
+        </div>
+        <div class="pi" data-cat="kitchen" onclick="openLB(2)">
+          <img
+            class="pi-thumb"
+            src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=700&q=80&auto=format&fit=crop"
+            alt="Stone & Light Kitchen"
+          />
+          <div class="pi-info">
+            <div class="pi-name">Stone & Light Kitchen</div>
+            <div class="pi-tag">Kitchen · Contemporary</div>
+          </div>
+        </div>
+        <div class="pi tall" data-cat="office" onclick="openLB(3)">
+          <img
+            class="pi-thumb"
+            src="https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=700&q=80&auto=format&fit=crop"
+            alt="The Study Haven"
+          />
+          <div class="pi-info">
+            <div class="pi-name">The Study Haven</div>
+            <div class="pi-tag">Home Office · Dark Academia</div>
+          </div>
+        </div>
+        <div class="pi" data-cat="living" onclick="openLB(4)">
+          <img
+            class="pi-thumb"
+            src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=700&q=80&auto=format&fit=crop"
+            alt="Oat & Oak Villa"
+          />
+          <div class="pi-info">
+            <div class="pi-name">Oat & Oak Villa</div>
+            <div class="pi-tag">Living · Scandinavian</div>
+          </div>
+        </div>
+        <div class="pi" data-cat="bedroom" onclick="openLB(5)">
+          <img
+            class="pi-thumb"
+            src="https://images.unsplash.com/photo-1540518614846-7eded433c457?w=700&q=80&auto=format&fit=crop"
+            alt="Velvet Dream"
+          />
+          <div class="pi-info">
+            <div class="pi-name">Velvet Dream</div>
+            <div class="pi-tag">Bedroom · Luxe</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COURSES -->
+    <section class="courses" id="courses">
+      <div class="sh rv">
+        <span class="sh-tag">Education</span>
+        <h2 class="sh-title">Design <em>Courses</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="courses-grid rv">
+        <div class="cc">
+          <div class="cc-badge">Bestseller</div>
+          <img
+            class="cc-img"
+            src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=700&q=80&auto=format&fit=crop"
+            alt="Foundations"
+          />
+          <div class="cc-body">
+            <div class="cc-level">🎓 Beginner</div>
+            <div class="cc-title">Interior Design Foundations</div>
+            <p class="cc-desc">
+              Master core principles of space, light, color, and proportion in
+              this comprehensive starter course.
+            </p>
+            <div class="cc-meta">
+              <div class="cc-mi">⏱ 8 weeks</div>
+              <div class="cc-mi">📹 42 lessons</div>
+              <div class="cc-mi">⭐ 4.9</div>
+            </div>
+            <div class="cc-foot">
+              <div class="cc-price">$299 <span>/ lifetime</span></div>
+              <button class="btn-sm" onclick="openModal(0)">Details</button>
+            </div>
+          </div>
+        </div>
+        <div class="cc">
+          <div class="cc-badge">New</div>
+          <img
+            class="cc-img"
+            src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=700&q=80&auto=format&fit=crop"
+            alt="Color Theory"
+          />
+          <div class="cc-body">
+            <div class="cc-level">🔷 Intermediate</div>
+            <div class="cc-title">The Color Theory Masterclass</div>
+            <p class="cc-desc">
+              Deep-dive into color psychology, palette building, and how to use
+              hue, tone, and contrast with confidence.
+            </p>
+            <div class="cc-meta">
+              <div class="cc-mi">⏱ 5 weeks</div>
+              <div class="cc-mi">📹 28 lessons</div>
+              <div class="cc-mi">⭐ 4.8</div>
+            </div>
+            <div class="cc-foot">
+              <div class="cc-price">$199 <span>/ lifetime</span></div>
+              <button class="btn-sm" onclick="openModal(1)">Details</button>
+            </div>
+          </div>
+        </div>
+        <div class="cc">
+          <img
+            class="cc-img"
+            src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80&auto=format&fit=crop"
+            alt="3D Viz"
+          />
+          <div class="cc-body">
+            <div class="cc-level">🔺 Advanced</div>
+            <div class="cc-title">3D Visualization for Designers</div>
+            <p class="cc-desc">
+              Create photorealistic renders using industry-standard tools.
+              Present your concepts with professional clarity.
+            </p>
+            <div class="cc-meta">
+              <div class="cc-mi">⏱ 10 weeks</div>
+              <div class="cc-mi">📹 55 lessons</div>
+              <div class="cc-mi">⭐ 4.7</div>
+            </div>
+            <div class="cc-foot">
+              <div class="cc-price">$449 <span>/ lifetime</span></div>
+              <button class="btn-sm" onclick="openModal(2)">Details</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="process" id="process">
+      <div class="sh rv">
+        <span class="sh-tag">How We Work</span>
+        <h2 class="sh-title">Our <em>Process</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="proc-steps rv">
+        <div class="step">
+          <div class="step-n">01</div>
+          <span class="step-icon">🔍</span>
+          <div class="step-title">Discovery</div>
+          <p class="step-desc">
+            A deep conversation about how you live, what you love, and what you
+            need from your space.
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-n">02</div>
+          <span class="step-icon">✏️</span>
+          <div class="step-title">Concept Design</div>
+          <p class="step-desc">
+            Mood boards, sketches, and layout concepts that capture the essence
+            of your vision.
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-n">03</div>
+          <span class="step-icon">🎨</span>
+          <div class="step-title">Refinement</div>
+          <p class="step-desc">
+            We refine every detail together — material samples to furniture
+            dimensions — until it's exactly right.
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-n">04</div>
+          <span class="step-icon">🏠</span>
+          <div class="step-title">Realisation</div>
+          <p class="step-desc">
+            We coordinate procurement, installation, and the final reveal — your
+            dream space, complete.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials" id="testimonials">
+      <div class="sh rv">
+        <span class="sh-tag">Kind Words</span>
+        <h2 class="sh-title">Client <em>Stories</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="testi-slider rv">
+        <div class="testi active">
+          <img
+            class="testi-av"
+            src="https://images.unsplash.com/photo-1494790108755-2616b612b977?w=140&q=80&auto=format&fit=crop&crop=face"
+            alt=""
+          />
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">
+            "InteriorGlow completely transformed our home. They listened to
+            everything we wanted and delivered something far beyond our
+            imagination. Every room now feels like it was meant to be."
+          </div>
+          <div class="testi-author">Sophia Laurent</div>
+          <div class="testi-role">Homeowner, Paris</div>
+        </div>
+        <div class="testi">
+          <img
+            class="testi-av"
+            src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=140&q=80&auto=format&fit=crop&crop=face"
+            alt=""
+          />
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">
+            "The Interior Design Foundations course changed how I see every
+            space I walk into. The lessons are clear, beautiful, and genuinely
+            inspiring. Worth every penny."
+          </div>
+          <div class="testi-author">Marcus Chen</div>
+          <div class="testi-role">Architecture Student, Singapore</div>
+        </div>
+        <div class="testi">
+          <img
+            class="testi-av"
+            src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=140&q=80&auto=format&fit=crop&crop=face"
+            alt=""
+          />
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">
+            "Working with the InteriorGlow team was an absolute pleasure. The 3D
+            visualizations meant we could make decisions confidently before
+            committing to anything."
+          </div>
+          <div class="testi-author">Elena Vasquez</div>
+          <div class="testi-role">Property Developer, Madrid</div>
+        </div>
+        <div class="slider-dots">
+          <div class="dot active" onclick="goSlide(0)"></div>
+          <div class="dot" onclick="goSlide(1)"></div>
+          <div class="dot" onclick="goSlide(2)"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="pricing" id="pricing">
+      <div class="sh rv">
+        <span class="sh-tag">Investment</span>
+        <h2 class="sh-title">Simple <em>Pricing</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="price-grid rv">
+        <div class="pc">
+          <div class="pc-title">Starter</div>
+          <div class="pc-amt">$799</div>
+          <div class="pc-period">one room · single session</div>
+          <div class="pc-div"></div>
+          <div class="pc-feat">
+            <span>1-hour virtual consultation</span>
+            <span>Color & material recommendations</span>
+            <span>Mood board PDF</span>
+            <span>Shopping list with links</span>
+            <span>Email support (7 days)</span>
+          </div>
+          <button
+            class="btn-o"
+            onclick="showToast('Request sent! We will contact you soon.')"
+          >
+            Book Now
+          </button>
+        </div>
+        <div class="pc featured">
+          <div class="pc-badge">Most Popular</div>
+          <div class="pc-title">Studio</div>
+          <div class="pc-amt">$2,499</div>
+          <div class="pc-period">full room design · 4 weeks</div>
+          <div class="pc-div"></div>
+          <div class="pc-feat">
+            <span>2 design consultations</span>
+            <span>Full 3D visualization</span>
+            <span>Custom floor plan</span>
+            <span>Furniture & decor sourcing</span>
+            <span>Contractor coordination</span>
+            <span>30-day revision support</span>
+          </div>
+          <button
+            class="btn"
+            onclick="showToast('Request sent! We will contact you soon.')"
+          >
+            Book Now
+          </button>
+        </div>
+        <div class="pc">
+          <div class="pc-title">Full Home</div>
+          <div class="pc-amt">Custom</div>
+          <div class="pc-period">whole-home · timeline varies</div>
+          <div class="pc-div"></div>
+          <div class="pc-feat">
+            <span>Everything in Studio</span>
+            <span>Multi-room coordination</span>
+            <span>On-site project management</span>
+            <span>Renovation oversight</span>
+            <span>Styling & staging</span>
+            <span>White-glove install day</span>
+          </div>
+          <button
+            class="btn-o"
+            onclick="
+              document
+                .getElementById('contact')
+                .scrollIntoView({ behavior: 'smooth' })
+            "
+          >
+            Get a Quote
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="quiz" id="quiz">
+      <div class="sh rv">
+        <span class="sh-tag">Find Your Style</span>
+        <h2 class="sh-title">Design Style <em>Quiz</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="quiz-box rv">
+        <div id="quizContent">
+          <div class="quiz-prog">
+            <div class="quiz-bar" id="quizBar" style="width: 20%"></div>
+          </div>
+          <div class="quiz-q" id="quizQ">
+            How do you prefer your living space to feel?
+          </div>
+          <div class="quiz-opts" id="quizOpts">
+            <button class="quiz-opt" onclick="selOpt(this)">
+              Calm & Minimal
+            </button>
+            <button class="quiz-opt" onclick="selOpt(this)">
+              Warm & Layered
+            </button>
+            <button class="quiz-opt" onclick="selOpt(this)">
+              Bold & Dramatic
+            </button>
+            <button class="quiz-opt" onclick="selOpt(this)">
+              Bright & Playful
+            </button>
+          </div>
+          <div class="quiz-nav">
+            <span class="quiz-step" id="quizStep">Question 1 of 5</span>
+            <button
+              class="btn-sm"
+              id="quizNext"
+              onclick="nextQ()"
+              style="opacity: 0.4; pointer-events: none"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+        <div class="quiz-res" id="quizRes">
+          <div class="quiz-res-icon" id="resIcon">🌿</div>
+          <div class="quiz-res-title" id="resTitle">
+            Scandinavian Minimalist
+          </div>
+          <p class="quiz-res-desc" id="resDesc">
+            You're drawn to clean lines, natural materials, and peaceful order.
+          </p>
+          <div
+            style="
+              display: flex;
+              gap: 14px;
+              justify-content: center;
+              flex-wrap: wrap;
+            "
+          >
+            <a href="#courses" class="btn">Explore Matching Courses</a>
+            <button class="btn-o" onclick="resetQuiz()">Retake Quiz</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOOD BOARD BUILDER -->
+    <section class="moodboard" id="moodboard">
+      <div class="sh rv">
+        <span class="sh-tag">Interactive Tool</span>
+        <h2 class="sh-title">Mood Board <em>Builder</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <p class="mb-sub rv">
+        Click any tile to cycle through interior images and build your personal
+        mood board. Choose a colour palette to set the mood.
+      </p>
+      <div class="mb-pals rv">
+        <button class="mb-pal active" onclick="setPal(this, '#232323')">
+          <div class="mb-swatch">
+            <span style="background: #fbf7f4"></span
+            ><span style="background: #e5ded2"></span
+            ><span style="background: #a39382"></span
+            ><span style="background: #685d54"></span>
+          </div>
+        </button>
+        <button class="mb-pal" onclick="setPal(this, '#2C1F0E')">
+          <div class="mb-swatch">
+            <span style="background: #f0ebe3"></span
+            ><span style="background: #c9a96e"></span
+            ><span style="background: #7b5e3a"></span
+            ><span style="background: #2c1f0e"></span>
+          </div>
+        </button>
+        <button class="mb-pal" onclick="setPal(this, '#1E3A3F')">
+          <div class="mb-swatch">
+            <span style="background: #eaf0f1"></span
+            ><span style="background: #b8d4d8"></span
+            ><span style="background: #5b8c94"></span
+            ><span style="background: #1e3a3f"></span>
+          </div>
+        </button>
+        <button class="mb-pal" onclick="setPal(this, '#2D1040')">
+          <div class="mb-swatch">
+            <span style="background: #f5f0f8"></span
+            ><span style="background: #d4b8e0"></span
+            ><span style="background: #8b5c9e"></span
+            ><span style="background: #2d1040"></span>
+          </div>
+        </button>
+      </div>
+      <div class="mb-canvas rv" id="mbCanvas">
+        <div class="mb-tile" onclick="cycleTile(this)">
+          <div class="mb-tile-empty">Click to add</div>
+        </div>
+        <div class="mb-tile" onclick="cycleTile(this)">
+          <div class="mb-tile-empty">Click to add</div>
+        </div>
+        <div class="mb-tile" onclick="cycleTile(this)">
+          <div class="mb-tile-empty">Click to add</div>
+        </div>
+        <div class="mb-tile" onclick="cycleTile(this)">
+          <div class="mb-tile-empty">Click to add</div>
+        </div>
+        <div class="mb-tile" onclick="cycleTile(this)">
+          <div class="mb-tile-empty">Click to add</div>
+        </div>
+        <div class="mb-tile" onclick="cycleTile(this)">
+          <div class="mb-tile-empty">Click to add</div>
+        </div>
+        <div class="mb-tile" onclick="cycleTile(this)">
+          <div class="mb-tile-empty">Click to add</div>
+        </div>
+        <div class="mb-tile" onclick="cycleTile(this)">
+          <div class="mb-tile-empty">Click to add</div>
+        </div>
+      </div>
+      <div class="mb-ctrl rv">
+        <button
+          class="btn-o"
+          style="border-color: rgba(163, 147, 130, 0.4); color: var(--oat)"
+          onclick="clearBoard()"
+        >
+          Clear Board
+        </button>
+        <button class="btn" onclick="showToast('Mood board saved! ✨')">
+          Save Board
+        </button>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="team" id="team">
+      <div class="sh rv">
+        <span class="sh-tag">The Creatives</span>
+        <h2 class="sh-title">Meet the <em>Team</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="team-grid rv">
+        <div class="tc">
+          <img
+            class="tc-av"
+            src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=500&q=80&auto=format&fit=crop&crop=faces,entropy"
+            alt="Amélie Laurent"
+          />
+          <div class="tc-overlay">
+            <div class="tc-social"><a href="#">in</a><a href="#">ig</a></div>
+          </div>
+          <div class="tc-name">Amélie Laurent</div>
+          <div class="tc-role">Creative Director</div>
+        </div>
+        <div class="tc">
+          <img
+            class="tc-av"
+            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=80&auto=format&fit=crop&crop=faces,entropy"
+            alt="James Kimura"
+          />
+          <div class="tc-overlay">
+            <div class="tc-social"><a href="#">in</a><a href="#">ig</a></div>
+          </div>
+          <div class="tc-name">James Kimura</div>
+          <div class="tc-role">Lead Designer</div>
+        </div>
+        <div class="tc">
+          <img
+            class="tc-av"
+            src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&q=80&auto=format&fit=crop&crop=faces,entropy"
+            alt="Sofia Reyes"
+          />
+          <div class="tc-overlay">
+            <div class="tc-social"><a href="#">in</a><a href="#">ig</a></div>
+          </div>
+          <div class="tc-name">Sofia Reyes</div>
+          <div class="tc-role">3D Visualization</div>
+        </div>
+        <div class="tc">
+          <img
+            class="tc-av"
+            src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=500&q=80&auto=format&fit=crop&crop=faces,entropy"
+            alt="Nadia Brennan"
+          />
+          <div class="tc-overlay">
+            <div class="tc-social"><a href="#">in</a><a href="#">ig</a></div>
+          </div>
+          <div class="tc-name">Nadia Brennan</div>
+          <div class="tc-role">Course Instructor</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+      <div class="sh rv">
+        <span class="sh-tag">Questions</span>
+        <h2 class="sh-title">Frequently <em>Asked</em></h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="faq-list rv">
+        <div class="faq-item">
+          <button class="faq-q" onclick="togFaq(this)">
+            How long does a full interior design project take?<span
+              class="faq-icon"
+              >+</span
+            >
+          </button>
+          <div class="faq-a">
+            Project timelines vary by scope. A typical residential project runs
+            8–16 weeks from discovery to final install. We'll provide a clear
+            timeline during your initial consultation.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="togFaq(this)">
+            Are the courses self-paced or scheduled?<span class="faq-icon"
+              >+</span
+            >
+          </button>
+          <div class="faq-a">
+            All courses are fully self-paced with lifetime access. Move through
+            lessons on your own schedule, with access to the community forum and
+            monthly live Q&A sessions with instructors.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="togFaq(this)">
+            Do you work with international clients?<span class="faq-icon"
+              >+</span
+            >
+          </button>
+          <div class="faq-a">
+            Absolutely. We regularly work with clients globally through virtual
+            consultations, digital mood boards, and coordinated local
+            contractors in your area.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="togFaq(this)">
+            What is included in the initial consultation?<span class="faq-icon"
+              >+</span
+            >
+          </button>
+          <div class="faq-a">
+            Your first consultation (45 minutes, complimentary) covers your
+            lifestyle, goals, budget range, and aesthetic preferences. We'll
+            walk through your space virtually too.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="togFaq(this)">
+            Can I take a course without any prior design knowledge?<span
+              class="faq-icon"
+              >+</span
+            >
+          </button>
+          <div class="faq-a">
+            Definitely. Our Foundations course is designed specifically for
+            beginners — no prior knowledge required, just curiosity and a love
+            for beautiful spaces.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="newsletter">
+      <div class="nl-inner rv">
+        <span class="sh-tag">Stay Inspired</span>
+        <h2 class="sh-title">Design <em>Insights</em><br />to Your Inbox</h2>
+        <div class="sh-line"></div>
+        <p class="nl-sub">
+          Monthly mood boards, styling tips, course updates, and exclusive
+          discounts — curated for the design-conscious.
+        </p>
+        <div class="nl-form">
+          <input
+            type="email"
+            class="nl-input"
+            placeholder="your@email.com"
+            id="emailInput"
+          />
+          <button class="nl-btn" onclick="subscribe()">Subscribe</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact">
+      <div class="contact-inner">
+        <div>
+          <div class="sh" style="text-align: left">
+            <span class="sh-tag">Get in Touch</span>
+            <h2 class="sh-title">
+              Let's Create<br /><em>Something</em><br />Beautiful
+            </h2>
+            <div class="sh-line" style="margin-left: 0"></div>
+          </div>
+          <div class="ci">
+            <div class="ci-item">
+              <div class="ci-icon">✉</div>
+              <div>
+                <div class="ci-label">Email</div>
+                <div class="ci-text">hello@interiorglow.com</div>
+              </div>
+            </div>
+            <div class="ci-item">
+              <div class="ci-icon">☎</div>
+              <div>
+                <div class="ci-label">Phone</div>
+                <div class="ci-text">+1 (212) 555 0182</div>
+              </div>
+            </div>
+            <div class="ci-item">
+              <div class="ci-icon">⌖</div>
+              <div>
+                <div class="ci-label">Studio</div>
+                <div class="ci-text">
+                  148 West 23rd Street<br />New York, NY 10011
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cmap">
+            <img
+              src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=700&q=70&auto=format&fit=crop"
+              alt="Studio"
+            />
+            <div class="cmap-pin">
+              <span style="font-size: 1.8rem">📍</span
+              ><span>New York Studio</span>
+            </div>
+          </div>
+        </div>
+        <div class="cf rv">
+          <div class="f-row">
+            <div class="ff">
+              <label class="fl">First Name</label
+              ><input type="text" class="fi" placeholder="Jane" />
+            </div>
+            <div class="ff">
+              <label class="fl">Last Name</label
+              ><input type="text" class="fi" placeholder="Smith" />
+            </div>
+          </div>
+          <div class="ff">
+            <label class="fl">Email Address</label
+            ><input type="email" class="fi" placeholder="jane@example.com" />
+          </div>
+          <div class="ff">
+            <label class="fl">I'm Interested In</label>
+            <select class="fsel fi">
+              <option value="">Select a service…</option>
+              <option>Full Interior Design</option>
+              <option>Space Planning</option>
+              <option>Color Consultation</option>
+              <option>3D Visualization</option>
+              <option>Online Courses</option>
+              <option>Renovation Consulting</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label class="fl">Budget Range</label>
+            <select class="fsel fi">
+              <option value="">Select range…</option>
+              <option>Under $1,000</option>
+              <option>$1,000 – $5,000</option>
+              <option>$5,000 – $15,000</option>
+              <option>$15,000 – $50,000</option>
+              <option>$50,000+</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label class="fl">Message</label
+            ><textarea
+              class="fta"
+              placeholder="Tell us about your space and vision…"
+            ></textarea>
+          </div>
+          <button class="fsub" onclick="submitForm()">Send Message</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="ft-top">
+        <div>
+          <span class="ft-logo">Interior<span>Glow</span></span>
+          <p class="ft-about">
+            A design studio and education platform dedicated to helping people
+            create spaces they love — and understand why they love them.
+          </p>
+        </div>
+        <div>
+          <div class="ft-col-title">Services</div>
+          <ul class="ft-links">
+            <li><a href="#services">Full Interior Design</a></li>
+            <li><a href="#services">Space Planning</a></li>
+            <li><a href="#services">Color Consultation</a></li>
+            <li><a href="#services">3D Visualization</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="ft-col-title">Courses</div>
+          <ul class="ft-links">
+            <li><a href="#courses">Foundations</a></li>
+            <li><a href="#courses">Color Theory</a></li>
+            <li><a href="#courses">3D Visualization</a></li>
+            <li><a href="#quiz">Style Quiz</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="ft-col-title">Company</div>
+          <ul class="ft-links">
+            <li><a href="#team">About Us</a></li>
+            <li><a href="#portfolio">Portfolio</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ft-bottom">
+        <span class="ft-copy">© 2025 InteriorGlow. All rights reserved.</span>
+        <div class="ft-social">
+          <a href="#" class="soc">in</a>
+          <a href="#" class="soc">ig</a>
+          <a href="#" class="soc">yt</a>
+          <a href="#" class="soc">pt</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      /* LOADER */
+      window.addEventListener("load", () => {
+        setTimeout(
+          () => document.getElementById("loader").classList.add("hidden"),
+          1900,
+        );
+      });
+
+      /* SCROLL */
+      const pCircle = document.getElementById("pCircle");
+      window.addEventListener("scroll", () => {
+        const s =
+          window.scrollY / (document.body.scrollHeight - window.innerHeight);
+        pCircle.style.strokeDashoffset = 113 - 113 * s;
+        document
+          .getElementById("nav")
+          .classList.toggle("sc", window.scrollY > 50);
+        document
+          .getElementById("scrollRing")
+          .classList.toggle("vis", window.scrollY > 300);
+      });
+
+      /* MOBILE */
+      function openMob() {
+        document.getElementById("mobMenu").classList.add("open");
+      }
+      function closeMob() {
+        document.getElementById("mobMenu").classList.remove("open");
+      }
+
+      /* REVEAL */
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e, i) => {
+            if (e.isIntersecting)
+              setTimeout(() => e.target.classList.add("vis"), i * 70);
+          });
+        },
+        { threshold: 0.1 },
+      );
+      document.querySelectorAll(".rv").forEach((el) => obs.observe(el));
+
+      /* COUNTERS */
+      function animCount(el, t) {
+        let v = 0;
+        const s = t / 55;
+        const x = setInterval(() => {
+          v += s;
+          if (v >= t) {
+            el.textContent = t.toLocaleString() + (t >= 100 ? "+" : "");
+            clearInterval(x);
+          } else el.textContent = Math.floor(v).toLocaleString() + "+";
+        }, 22);
+      }
+      const sObs = new IntersectionObserver(
+        (e) => {
+          e.forEach((x) => {
+            if (x.isIntersecting) {
+              document
+                .querySelectorAll("[data-target]")
+                .forEach((el) => animCount(el, parseInt(el.dataset.target)));
+              sObs.disconnect();
+            }
+          });
+        },
+        { threshold: 0.5 },
+      );
+      const se = document.querySelector(".hero-stats");
+      if (se) sObs.observe(se);
+
+      /* BEFORE/AFTER */
+      const baW = document.getElementById("baWrap"),
+        baA = document.getElementById("baAfter"),
+        baH = document.getElementById("baHandle");
+      let drag = false;
+      function setBA(x) {
+        const r = baW.getBoundingClientRect();
+        let p = ((x - r.left) / r.width) * 100;
+        p = Math.max(3, Math.min(97, p));
+        baA.style.width = p + "%";
+        baH.style.left = p + "%";
+      }
+      baW.addEventListener("mousedown", (e) => {
+        drag = true;
+        setBA(e.clientX);
+      });
+      baW.addEventListener(
+        "touchstart",
+        (e) => {
+          drag = true;
+          setBA(e.touches[0].clientX);
+        },
+        { passive: true },
+      );
+      document.addEventListener("mousemove", (e) => {
+        if (drag) setBA(e.clientX);
+      });
+      document.addEventListener(
+        "touchmove",
+        (e) => {
+          if (drag) setBA(e.touches[0].clientX);
+        },
+        { passive: true },
+      );
+      document.addEventListener("mouseup", () => (drag = false));
+      document.addEventListener("touchend", () => (drag = false));
+
+      /* PORTFOLIO FILTER */
+      function filterPort(btn, cat) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".pi").forEach((item) => {
+          item.style.transition = "opacity .4s,transform .4s";
+          const show = cat === "all" || item.dataset.cat === cat;
+          item.style.opacity = show ? "1" : ".15";
+          item.style.transform = show ? "scale(1)" : "scale(.97)";
+        });
+      }
+
+      /* LIGHTBOX */
+      const lbData = [
+        {
+          src: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1400&q=90&auto=format&fit=crop",
+          cap: "The Serene Loft · Living Room",
+        },
+        {
+          src: "https://images.unsplash.com/photo-1618221469555-7f3ad97540d6?w=1400&q=90&auto=format&fit=crop",
+          cap: "Cloud Suite · Bedroom",
+        },
+        {
+          src: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1400&q=90&auto=format&fit=crop",
+          cap: "Stone & Light Kitchen",
+        },
+        {
+          src: "https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=1400&q=90&auto=format&fit=crop",
+          cap: "The Study Haven · Home Office",
+        },
+        {
+          src: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=1400&q=90&auto=format&fit=crop",
+          cap: "Oat & Oak Villa",
+        },
+        {
+          src: "https://images.unsplash.com/photo-1540518614846-7eded433c457?w=1400&q=90&auto=format&fit=crop",
+          cap: "Velvet Dream · Bedroom",
+        },
+      ];
+      let lbIdx = 0;
+      function openLB(i) {
+        lbIdx = i;
+        document.getElementById("lbImg").src = lbData[i].src;
+        document.getElementById("lbCap").textContent = lbData[i].cap;
+        document.getElementById("lb").classList.add("open");
+      }
+      function closeLB() {
+        document.getElementById("lb").classList.remove("open");
+      }
+      function prevLB() {
+        lbIdx = (lbIdx - 1 + lbData.length) % lbData.length;
+        openLB(lbIdx);
+      }
+      function nextLB() {
+        lbIdx = (lbIdx + 1) % lbData.length;
+        openLB(lbIdx);
+      }
+      document.getElementById("lb").addEventListener("click", function (e) {
+        if (e.target === this) closeLB();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (document.getElementById("lb").classList.contains("open")) {
+          if (e.key === "ArrowRight") nextLB();
+          if (e.key === "ArrowLeft") prevLB();
+          if (e.key === "Escape") closeLB();
+        }
+      });
+
+      /* COURSE MODAL */
+      const cData = [
+        {
+          tag: "Beginner · 8 weeks",
+          title: "Interior Design Foundations",
+          img: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=800&q=80&auto=format&fit=crop",
+          desc: "A comprehensive introduction to interior design. Learn the fundamental principles that guide every great space — proportion, balance, rhythm, emphasis, and unity — through video lessons, case studies, and creative challenges.",
+          list: [
+            "The 7 principles of interior design",
+            "Space planning fundamentals",
+            "Understanding scale and proportion",
+            "Light: natural and artificial",
+            "Furniture selection & arrangement",
+            "Creating cohesive colour palettes",
+            "Final project: design a room from scratch",
+          ],
+          price: "$299",
+        },
+        {
+          tag: "Intermediate · 5 weeks",
+          title: "The Color Theory Masterclass",
+          img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=800&q=80&auto=format&fit=crop",
+          desc: "Go beyond basic colour wheels. This masterclass teaches you to use colour with confidence and intention — understanding its psychological impact, how it shifts with light, and how to build palettes that sing.",
+          list: [
+            "Colour psychology and mood",
+            "The Munsell system",
+            "Warm vs cool: how light changes everything",
+            "Building 5-colour palettes",
+            "Colour in small spaces",
+            "Working with neutrals",
+            "Trend forecasting for interiors",
+          ],
+          price: "$199",
+        },
+        {
+          tag: "Advanced · 10 weeks",
+          title: "3D Visualization for Designers",
+          img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80&auto=format&fit=crop",
+          desc: "Learn to create photorealistic renders that win clients. Walk through the full 3D visualization pipeline — from floor plan to final export — using SketchUp and V-Ray.",
+          list: [
+            "SketchUp fundamentals for interiors",
+            "V-Ray lighting mastery",
+            "Creating realistic materials and textures",
+            "Camera setup and composition",
+            "Post-processing in Photoshop",
+            "Presenting renders to clients",
+            "Building a 3D visualization portfolio",
+          ],
+          price: "$449",
+        },
+      ];
+      function openModal(i) {
+        const c = cData[i];
+        document.getElementById("mTag").textContent = c.tag;
+        document.getElementById("mTitle").textContent = c.title;
+        document.getElementById("mImg").src = c.img;
+        document.getElementById("mDesc").textContent = c.desc;
+        document.getElementById("mPrice").textContent = c.price;
+        document.getElementById("mList").innerHTML = c.list
+          .map((l) => `<li>${l}</li>`)
+          .join("");
+        document.getElementById("modalBg").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeModal() {
+        document.getElementById("modalBg").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+      document
+        .getElementById("modalBg")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeModal();
+        });
+
+      /* TESTIMONIALS */
+      let slide = 0;
+      function goSlide(n) {
+        document
+          .querySelectorAll(".testi")
+          .forEach((t, i) => t.classList.toggle("active", i === n));
+        document
+          .querySelectorAll(".dot")
+          .forEach((d, i) => d.classList.toggle("active", i === n));
+        slide = n;
+      }
+      setInterval(() => goSlide((slide + 1) % 3), 5000);
+
+      /* QUIZ */
+      const qs = [
+        {
+          q: "How do you prefer your living space to feel?",
+          opts: [
+            "Calm & Minimal",
+            "Warm & Layered",
+            "Bold & Dramatic",
+            "Bright & Playful",
+          ],
+        },
+        {
+          q: "Which material palette speaks to you most?",
+          opts: [
+            "White Oak & Linen",
+            "Warm Walnut & Wool",
+            "Marble & Brass",
+            "Rattan & Terracotta",
+          ],
+        },
+        {
+          q: "How important is natural light to you?",
+          opts: [
+            "Essential — floods everything",
+            "Important but balanced",
+            "Prefer moody, dim ambience",
+            "Love bright pops of colour",
+          ],
+        },
+        {
+          q: "How do you feel about decorative objects?",
+          opts: [
+            "Less is more",
+            "Curated and intentional",
+            "More is more",
+            "Colourful and eclectic",
+          ],
+        },
+        {
+          q: "Which describes your ideal home?",
+          opts: [
+            "A serene retreat",
+            "A cosy nest",
+            "A dramatic statement",
+            "A vibrant creative space",
+          ],
+        },
+      ];
+      const qRes = [
+        {
+          icon: "🌿",
+          title: "Scandinavian Minimalist",
+          desc: "Clean lines, natural materials, and peaceful order. Your ideal space breathes — full of light, warmth, and purposeful restraint.",
+        },
+        {
+          icon: "🍂",
+          title: "Modern Organic Warmth",
+          desc: "You love spaces alive with texture and warmth. Natural woods, layered textiles, and an honest connection to nature define your style.",
+        },
+        {
+          icon: "🖤",
+          title: "Dramatic Luxe",
+          desc: "You embrace contrast and drama. Your space makes a statement — bold colour, rich materials, and confident arrangements.",
+        },
+        {
+          icon: "🌈",
+          title: "Eclectic & Vibrant",
+          desc: "Playful, colourful, full of personality. Your home reflects who you are — mixing styles with joyful confidence is your superpower.",
+        },
+      ];
+      let qIdx = 0,
+        scores = [0, 0, 0, 0];
+      function selOpt(btn) {
+        document
+          .querySelectorAll(".quiz-opt")
+          .forEach((b) => b.classList.remove("sel"));
+        btn.classList.add("sel");
+        const nb = document.getElementById("quizNext");
+        nb.style.opacity = "1";
+        nb.style.pointerEvents = "auto";
+        const idx = [...document.querySelectorAll(".quiz-opt")].indexOf(btn);
+        if (idx >= 0) scores[idx]++;
+      }
+      function nextQ() {
+        if (!document.querySelector(".quiz-opt.sel")) return;
+        qIdx++;
+        if (qIdx >= qs.length) {
+          document.getElementById("quizContent").style.display = "none";
+          const top = scores.indexOf(Math.max(...scores));
+          const r = qRes[top];
+          document.getElementById("resIcon").textContent = r.icon;
+          document.getElementById("resTitle").textContent = r.title;
+          document.getElementById("resDesc").textContent = r.desc;
+          document.getElementById("quizRes").style.display = "block";
+          return;
+        }
+        const q = qs[qIdx];
+        document.getElementById("quizQ").textContent = q.q;
+        document.getElementById("quizStep").textContent =
+          `Question ${qIdx + 1} of ${qs.length}`;
+        document.getElementById("quizBar").style.width =
+          ((qIdx + 1) / qs.length) * 100 + "%";
+        document.getElementById("quizOpts").innerHTML = q.opts
+          .map(
+            (o) =>
+              `<button class="quiz-opt" onclick="selOpt(this)">${o}</button>`,
+          )
+          .join("");
+        const nb = document.getElementById("quizNext");
+        nb.style.opacity = ".4";
+        nb.style.pointerEvents = "none";
+      }
+      function resetQuiz() {
+        qIdx = 0;
+        scores = [0, 0, 0, 0];
+        document.getElementById("quizContent").style.display = "block";
+        document.getElementById("quizRes").style.display = "none";
+        document.getElementById("quizQ").textContent = qs[0].q;
+        document.getElementById("quizStep").textContent = "Question 1 of 5";
+        document.getElementById("quizBar").style.width = "20%";
+        document.getElementById("quizOpts").innerHTML = qs[0].opts
+          .map(
+            (o) =>
+              `<button class="quiz-opt" onclick="selOpt(this)">${o}</button>`,
+          )
+          .join("");
+        const nb = document.getElementById("quizNext");
+        nb.style.opacity = ".4";
+        nb.style.pointerEvents = "none";
+      }
+
+      /* MOOD BOARD */
+      const mbImgs = [
+        "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1618221469555-7f3ad97540d6?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1540518614846-7eded433c457?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=75&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=400&q=75&auto=format&fit=crop",
+      ];
+      const tileState = new Array(8).fill(-1);
+      function cycleTile(tile) {
+        const tiles = [...document.querySelectorAll(".mb-tile")];
+        const idx = tiles.indexOf(tile);
+        tileState[idx] = (tileState[idx] + 1) % mbImgs.length;
+        tile.classList.add("filled");
+        tile.innerHTML = `<img src="${mbImgs[tileState[idx]]}" alt="mood board tile">`;
+      }
+      function clearBoard() {
+        document.querySelectorAll(".mb-tile").forEach((t, i) => {
+          tileState[i] = -1;
+          t.classList.remove("filled");
+          t.innerHTML = '<div class="mb-tile-empty">Click to add</div>';
+        });
+        showToast("Board cleared ✓");
+      }
+      function setPal(btn, bg) {
+        document
+          .querySelectorAll(".mb-pal")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelector(".moodboard").style.background = bg;
+      }
+
+      /* FAQ */
+      function togFaq(btn) {
+        const item = btn.parentElement;
+        const open = item.classList.contains("open");
+        document
+          .querySelectorAll(".faq-item")
+          .forEach((i) => i.classList.remove("open"));
+        if (!open) item.classList.add("open");
+      }
+
+      /* NEWSLETTER */
+      function subscribe() {
+        const v = document.getElementById("emailInput").value;
+        if (!v || !v.includes("@")) {
+          showToast("Please enter a valid email ✉");
+          return;
+        }
+        showToast("Subscribed! First letter on its way 🌿");
+        document.getElementById("emailInput").value = "";
+      }
+
+      /* CONTACT */
+      function submitForm() {
+        showToast("Message sent! We'll be in touch within 24 hours ✨");
+      }
+
+      /* TOAST */
+      let toastTimer;
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
+      }
+    </script>
+  </body>
+</html>
